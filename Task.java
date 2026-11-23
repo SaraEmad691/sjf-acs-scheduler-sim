@@ -38,6 +38,7 @@ public class Task {
     public int getInitialPriority(){
         return initialPriority;
     }
+    public int getRemainingTime(){return remainingTime;}
 
     public boolean isFinished(){
         return remainingTime <= 0;
