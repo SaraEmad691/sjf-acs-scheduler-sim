@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedList;
 import java.util.PriorityQueue;
+import java.util.Collections;
 
 public class ACSScheduler implements Scheduler {
 
@@ -17,9 +18,8 @@ public class ACSScheduler implements Scheduler {
         // Tier 1: Round Robin
         Queue<Task> tier1Queue = new LinkedList<>();
 
-        // Temporary Tier 2 handoff queue
-        PriorityQueue<Task> tier2Queue = new PriorityQueue<>(
-                Comparator.comparingInt(Task::getEffectivePriority));
+        
+        ArrayList<Task> tier2Queue = new ArrayList<>();
 
         Runner runner = new Runner(CS, tasks);
 
@@ -37,11 +37,15 @@ public class ACSScheduler implements Scheduler {
                     // No tasks available in either tier
                     runner.idle();
                 } else {
-                    // Tier 2 execution will be implemented
-                    // by Person 3.
-                    // SeifEldin part
-                    throw new UnsupportedOperationException(
-                            "Tier 2 execution is not implemented yet");
+                        Task next = pickFromTier2(tier2Queue, runner.getCurrentTime());
+                        tier2Queue.remove(next);
+
+                        // Non-preemptive: once started, runs until finished
+                        while (!next.isFinished()) {
+                            runner.run(next);
+                            tier1Queue.addAll(runner.getArrived()); // arrivals queue up in Tier 1 but cannot preempt
+                        }
+
                 }
 
             } else {
@@ -73,6 +77,24 @@ public class ACSScheduler implements Scheduler {
         }
 
         return runner.getResults();
+    }
+
+    private static final Comparator<Task> TIER2_ORDER =
+            Comparator.comparingInt(Task::getEffectivePriority)   // lower number = higher priority
+                    .thenComparingInt(t -> t.enterTier2Time)    // tie: waited longer goes first
+                    .thenComparing(Task::getName);              // tie: deterministic
+
+    private Task pickFromTier2(ArrayList<Task> tier2, int now) {
+        applyAging(tier2, now);                 // Tier 3 hook (Person 4 owns this)
+        return Collections.min(tier2, TIER2_ORDER);
+    }
+
+    // Person 4 will own and refine this. Stub with the formula from the PDF so you can test.
+    private void applyAging(ArrayList<Task> tier2, int now) {
+        for (Task t : tier2) {
+            int waited = now - t.enterTier2Time;
+            t.effectivePriority = t.getInitialPriority() - waited / 4;   // always recompute from initial
+        }
     }
 
     public void outputSimulation(Task[] tasks, int CS, int Q) {
