@@ -58,6 +58,22 @@ public class Task {
         return firstEnterTime - arrivalTime;
     }
 
+    public static final int AGING_INTERVAL = 4;
+
+    public void age(int now) {
+        effectivePriority = initialPriority - (now - enterTier2Time) / AGING_INTERVAL;
+    }
+
+    public String agingNote(int now) {
+        int waited = now - enterTier2Time;
+        int aging = waited / AGING_INTERVAL;
+        String base = String.format("%s: Waited from T=%d to T=%d (%d units).",
+                name, enterTier2Time, now, waited);
+        if (aging == 0) return base + " Effective Priority = " + effectivePriority;
+        return base + String.format(" Aging: floor(%d/%d) = %d. Effective Priority = %d - %d = %d",
+                waited, AGING_INTERVAL, aging, initialPriority, aging, effectivePriority);
+    }
+
     @Override
     public String toString(){
         return String.format("%s (remaining: %d, Priority: %d)",name, remainingTime, effectivePriority);
