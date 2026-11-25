@@ -1,10 +1,19 @@
-# Compiled Java files
+# Java build output
 *.class
-out/
-bin/
-target/
+/build/
+/out/
+/bin/
+/target/
 
-# IDE files
+# Local experiment inputs, results, and scripts
+/experiments/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.venv/
+
+# IDE and OS files
 .idea/
 *.iml
 .vscode/
@@ -12,10 +21,8 @@ target/
 .project
 .settings/
 nbproject/
-
-# OS files
 .DS_Store
 Thumbs.db
 
-# Logs
+# Local logs
 *.log
