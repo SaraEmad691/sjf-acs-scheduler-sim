@@ -30,7 +30,7 @@ public class SJFScheduler implements Scheduler{
         System.out.println("\nTime  Process");
         for(TimeSegment segment : schedulerResult.getSegments()){
             if(segment.getStatus() == Status.RUNNING_TASK){
-                System.out.printf("%-2d-%-2d%5s\n",segment.getStartTime(),segment.getEndTime(),segment.getTask().getName());
+                System.out.println(segment);
             }else if(segment.getStatus() == Status.IDLE){
                 System.out.printf("%-2d-%-2d%5s\n",segment.getStartTime(),segment.getEndTime(),"Idle");
             }else{
@@ -40,10 +40,18 @@ public class SJFScheduler implements Scheduler{
 
         System.out.println("\nProcess  ArrivalTime  FinishTime  TurnaroundTime  WaitingTime  ResponseTime");
         for(Task task : schedulerResult.getTasks()){
-        System.out.printf("%-8s%6d%13d%15d%14d%14d\n",task.getName(),task.getArrivalTime(),task.finishTime,task.getTurnaroundTime(),task.getWaitingTime(),task.getResponseTime());
+        System.out.printf("%-8s%6d%13d%15d%14d%14d\n",
+                task.getName(),
+                task.getArrivalTime(),
+                task.finishTime,
+                task.getTurnaroundTime(),
+                task.getWaitingTime(),
+                task.getResponseTime());
         }
-        System.out.printf("\nAverage Turnaround Time = %.2f time units\n",Calculate.avgTurnaround(schedulerResult.getTasks()));
-        System.out.printf("Average Waiting Time = %.2f time units\n",Calculate.avgWaiting(schedulerResult.getTasks()));
+        System.out.printf("\nAverage Turnaround Time = %.2f time units\n",
+                Calculate.avgTurnaround(schedulerResult.getTasks()));
+        System.out.printf("Average Waiting Time = %.2f time units\n",
+                Calculate.avgWaiting(schedulerResult.getTasks()));
     }
 
 }

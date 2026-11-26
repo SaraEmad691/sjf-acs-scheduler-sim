@@ -45,18 +45,18 @@ public class Runner {
         return arrived;
     }
 
-    private void addToTimeLine(int startTime, int endTime, Status status, Task task){
-        timeLine.add(TimeSegment.create(startTime, endTime ,status,task));
+    private void addToTimeLine(int startTime, int endTime, Status status, Task task, int remainingTime){
+        timeLine.add(TimeSegment.create(startTime, endTime ,status,task,remainingTime));
     }
 
-    private boolean tryMerge(Task task, Status status){
+    private boolean tryMerge(Task task, Status status, int remainingTime){
         TimeSegment lastSegment = timeLine.get(timeLine.size()-1);
         if(lastSegment.getEndTime() == currentTime &&
                 lastSegment.getStatus() == status &&
                 lastSegment.getTask() == task)
         {
             timeLine.remove(timeLine.size()-1);
-            addToTimeLine(lastSegment.getStartTime(), currentTime+1,status,task);
+            addToTimeLine(lastSegment.getStartTime(), currentTime+1,status,task,remainingTime);
             return true;
         }
         return false;
@@ -68,8 +68,8 @@ public class Runner {
             task.remainingTime -= 1;
             if(task.remainingTime == 0) task.finishTime = currentTime+1;
             if(task.firstEnterTime == -1) task.firstEnterTime = currentTime;
-            if(timeLine.isEmpty() || !tryMerge(task,Status.RUNNING_TASK)){
-                addToTimeLine(currentTime, currentTime+1,Status.RUNNING_TASK,task);
+            if(timeLine.isEmpty() || !tryMerge(task,Status.RUNNING_TASK,task.remainingTime)){
+                addToTimeLine(currentTime, currentTime+1,Status.RUNNING_TASK,task,task.remainingTime);
             }
 
             currentTime++;
@@ -81,15 +81,15 @@ public class Runner {
 
     private void contextSwitch(){
         if(CS > 0 ){
-            addToTimeLine(currentTime, currentTime+CS,Status.CONTEXT_SWITCH,null);
+            addToTimeLine(currentTime, currentTime+CS,Status.CONTEXT_SWITCH,null,0);
             currentTime += CS;
             lastRunTask = null;
         }
     }
 
     public void idle(){
-        if(timeLine.isEmpty() || !tryMerge(null, Status.IDLE)){
-            addToTimeLine(currentTime, currentTime+1,Status.IDLE,null);
+        if(timeLine.isEmpty() || !tryMerge(null, Status.IDLE,0)){
+            addToTimeLine(currentTime, currentTime+1,Status.IDLE,null,0);
         }
         currentTime++;
         lastRunTask = null;
